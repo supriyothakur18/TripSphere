@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Link Hotel with Destination</title>
+    <link rel="stylesheet" th:href="@{/css/admin-hotels.css}" />
+</head>
+<body>
+
+<header class="top-nav">
+    <div class="brand-logo">
+        <span class="logo-icon">✈</span>
+        <span class="logo-text">Destination To Hotel Link</span>
+    </div>
+    <nav class="nav-menu">
+		<a th:href="@{/admin}" class="nav-link">Home</a>
+        <a th:href="@{/admin/destinations}" class="nav-link">Destinations</a>
+        <a th:href="@{/admin/hotels}" class="nav-link">Hotels</a>
+		<a th:href="@{/admin/bookings}" class="nav-link">Bookings</a>
+		<a th:href="@{/admin/packages}" class="nav-link">Packages</a>
+		<a th:href="@{/admin/reviews}" class="nav-link">Reviews</a>
+		      
+    </nav>
+</header>
+
+<div class="container">
+    <h3>Link Hotel to Destination</h3>
+
+    <form th:action="@{/admin/link-hotel-destination/save}" method="post">
+        
+        <div class="form-group">
+            <label>Select Hotel:</label>
+            <select name="hotelId" required>
+                <option value="" disabled selected>-- Choose Hotel --</option>
+                <option th:each="h : ${hotels}" 
+                        th:value="${h.id}" 
+                        th:text="${h.name} + ' (' + ${h.location} + ')'">
+                    Grand Hyatt
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Select Destination to Link:</label>
+            <select name="destinationId" required>
+                <option value="" disabled selected>-- Choose Destination --</option>
+                <option th:each="d : ${destinations}" 
+                        th:value="${d.id}" 
+                        th:text="${d.name}">
+                    Paris
+                </option>
+            </select>
+        </div>
+
+        <button type="submit">Assign Destination</button>
+    </form>
+
+    <h3 style="margin-top: 40px;">Current Hotel-Destination Mappings</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Hotel ID</th>
+                <th>Hotel Name</th>
+                <th>Current Location</th>
+                <th>Linked Destination</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="h : ${hotels}">
+                <td th:text="${h.id}">1</td>
+                <td th:text="${h.name}">Grand Hyatt</td>
+                <td th:text="${h.location}">Paris</td>
+                <td>
+                    <span th:if="${h.destination != null}" th:text="${h.destination.name}" style="font-weight: bold; color: #27ae60;">Paris</span>
+                    <span th:if="${h.destination == null}" style="color: #e74c3c;">Not Linked</span>
+                </td>
+                <td>
+                    <a th:if="${h.destination != null}" 
+                       th:href="@{/admin/link-hotel-destination/unlink/{id}(id=${h.id})}" 
+                       class="btn-delete" 
+                       onclick="return confirm('Remove destination link for this hotel?')">Unlink</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Manage Bookings</title>
+    <link rel="stylesheet" th:href="@{/css/admin-bookings.css}" />
+</head>
+<body>
+
+<header class="top-nav">
+    <div class="brand-logo">
+        <span class="logo-icon">✈</span>
+        <span class="logo-text">Booking Managment Panel</span>
+    </div>
+    <nav class="nav-menu">
+		<a th:href="@{/admin}" class="nav-link">Home</a>
+        <a th:href="@{/admin/destinations}" class="nav-link">Destinations</a>
+        <a th:href="@{/admin/hotels}" class="nav-link">Hotels</a>
+        <a th:href="@{/admin/link-hotel-destination}" class="nav-link">Link Hotels</a>
+		<a th:href="@{/admin/packages}" class="nav-link">Packages</a>
+		<a th:href="@{/admin/reviews}" class="nav-link">Reviews</a>
+    </nav>
+</header>
+
+<div class="container">
+    <h3>Customer Bookings & Reservations</h3>
+
+	<table>
+	    <thead>
+	        <tr>
+	            <th>Booking ID</th>
+	            <th>Customer Name</th>
+	            <th>Contact Details</th>
+	            <th>Reserved Item</th>
+	            <th>Check-In / Out</th>
+	            <th>Total Amount</th>
+	            <th>Status</th>
+	            <th>Action / Approval</th> 
+	        </tr>
+	    </thead>
+	    <tbody>
+	        <tr th:each="b : ${bookings}">
+	            <td th:text="${b.id}">1</td>
+	            <td th:text="${b.customerName}">Supriyo Thakur</td>
+	            <td>
+	                <strong th:text="${b.customerEmail}">supriyo@example.com</strong><br/>
+	                <small th:text="${b.customerPhone}">+91 9876543210</small>
+	            </td>
+	            <td>
+	                <span class="badge-item" th:text="${b.itemType}">HOTEL</span>
+	                <br/>
+	                <strong th:text="${b.itemName}">Grand Hyatt</strong>
+	            </td>
+	            <td th:text="${b.checkInDate} + ' to ' + ${b.checkOutDate}">2026-08-10 to 2026-08-15</td>
+	            <td th:text="'$' + ${b.totalAmount}">$1250.00</td>
+	            
+	            <td>
+	                <span th:text="${b.bookingStatus}" 
+	                      th:class="'status-badge ' + ${b.bookingStatus}"
+	                      style="font-weight: bold; padding: 4px 8px; border-radius: 4px; font-size: 12px;">
+	                    PENDING
+	                </span>
+	            </td>
+
+	            <td class="action-cells">
+					
+	                <div th:if="${b.bookingStatus == 'PENDING'}" style="display: flex; gap: 6px;">
+	                    <a th:href="@{/admin/bookings/accept/{id}(id=${b.id})}" 
+	                       class="btn-edit" 
+	                       style="background-color: #27ae60; color: white; text-decoration: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;">
+	                       Accept
+	                    </a>
+	                    <a th:href="@{/admin/bookings/reject/{id}(id=${b.id})}" 
+	                       class="btn-delete" 
+	                       style="background-color: #e74c3c; color: white; text-decoration: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;"
+	                       onclick="return confirm('Reject this booking request?')">
+	                       Reject
+	                    </a>
+	                </div>
+
+	                <div th:if="${b.bookingStatus != 'PENDING'}">
+	                    <a th:href="@{/admin/bookings/delete/{id}(id=${b.id})}" 
+	                       class="btn-delete" 
+	                       style="background-color: #7f8c8d; color: white; text-decoration: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;"
+	                       onclick="return confirm('Remove this booking record?')">
+	                       Remove Record
+	                    </a>
+	                </div>
+	            </td>
+	        </tr>
+
+	        <tr th:if="${#lists.isEmpty(bookings)}">
+	            <td colspan="8" style="text-align: center; color: #7f8c8d; padding: 20px;">No customer bookings available.</td>
+	        </tr>
+	    </tbody>
+	</table>
+</div>
+
+</body>
+</html>

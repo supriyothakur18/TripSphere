@@ -1,0 +1,139 @@
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    margin: 30px; 
+    background-color: #f4f6f9; 
+    color: #333;
+}
+
+header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    background: rgb(0, 0, 255); 
+    color: white; 
+    padding: 15px 30px; 
+    border-radius: 8px; 
+}
+
+header a.nav-link { 
+    color: #ecf0f1; 
+    text-decoration: none; 
+    font-weight: bold; 
+    margin-left: 15px; 
+    transition: color 0.2s ease;
+}
+
+header a.nav-link:hover {
+    color: #27ae60;
+}
+
+.container { 
+    margin-top: 30px; 
+    background: white; 
+    padding: 25px; 
+    border-radius: 8px; 
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+}
+
+.form-group { 
+    margin-bottom: 15px; 
+}
+
+label { 
+    font-weight: bold; 
+    display: block; 
+    margin-bottom: 5px; 
+}
+
+input, select, textarea { 
+    width: 100%; 
+    padding: 10px; 
+    border: 1px solid #ccc; 
+    border-radius: 4px; 
+    box-sizing: border-box; 
+    font-size: 14px;
+}
+
+button { 
+    background-color: #27ae60; 
+    color: white; 
+    padding: 12px 20px; 
+    border: none; 
+    border-radius: 4px; 
+    cursor: pointer; 
+    font-size: 16px; 
+}
+
+button:hover { 
+    background-color: #219150; 
+}
+
+/* Cancel Edit Button */
+.btn-cancel {
+    background-color: #7f8c8d;
+    color: white;
+    padding: 12px 20px;
+    text-decoration: none;
+    border-radius: 4px;
+    display: inline-block;
+    margin-left: 10px;
+    font-size: 14px;
+}
+
+.btn-cancel:hover {
+    background-color: #636e72;
+}
+
+table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    margin-top: 25px; 
+}
+
+th, td { 
+    border: 1px solid #ddd; 
+    padding: 12px; 
+    text-align: left; 
+}
+
+th { 
+    background-color: #34495e; 
+    color: white; 
+}
+
+/* Table Image Preview */
+.table-img {
+    width: 60px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+/* Table Edit Button */
+.btn-edit { 
+    background-color: #f39c12; 
+    color: white; 
+    padding: 6px 12px; 
+    text-decoration: none; 
+    border-radius: 4px; 
+    font-size: 14px; 
+    margin-right: 5px;
+}
+
+.btn-edit:hover { 
+    background-color: #d35400; 
+}
+
+/* Table Delete Button */
+.btn-delete { 
+    background-color: #e74c3c; 
+    color: white; 
+    padding: 6px 12px; 
+    text-decoration: none; 
+    border-radius: 4px; 
+    font-size: 14px; 
+}
+
+.btn-delete:hover { 
+    background-color: #c0392b; 
+}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Portal - Traveler</title>
+    <link rel="stylesheet" th:href="@{/CSS/IndexAdmin.css}" />
+</head>
+<body>
+
+
+<header class="top-nav">
+    <div class="brand-logo">
+        <span class="logo-icon">✈</span>
+        <span class="logo-text"> Administerator </span>
+    </div>  
+</header>
+
+<div class="container">
+    <div class="dashboard-header">
+        <h2>Admin Management Dashboard</h2>
+    </div>
+
+    <div class="admin-grid">
+        <div class="admin-card">
+            <h3> Destinations </h3>
+            <a th:href="@{/admin/destinations}" class="btn-primary">Manage Destinations</a>
+        </div>
+		
+        <div class="admin-card">
+            <h3> Hotels</h3>
+            <a th:href="@{/admin/hotels}" class="btn-primary">Manage Hotels</a>
+        </div>
+
+        <div class="admin-card">
+            <h3> Link Hotels</h3>
+            <a th:href="@{/admin/link-hotel-destination}" class="btn-primary">Link Hotel to Destination</a>
+        </div>
+		
+        <div class="admin-card">
+            <h3> Packages</h3>
+            <a th:href="@{/admin/packages}" class="btn-primary">Manage Packages</a>
+        </div>
+		
+        <div class="admin-card">
+            <h3> Bookings </h3>
+            <a th:href="@{/admin/bookings}" class="btn-primary">Manage Bookings</a>
+        </div>
+
+        <div class="admin-card">
+            <h3> Reviews</h3>
+            <a th:href="@{/admin/reviews}" class="btn-primary">Manage Reviews</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Packages - WanderLust</title>
+  <link rel="stylesheet" th:href="@{/css/ClientPackages.css(v=${#dates.createNow().getTime()})}">
+</head>
+<body class="page">
+
+  <nav class="nav">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="title">WanderLust</span>
+      </div>
+
+      <div class="menu">
+        <a th:href="@{/client}" class="link">Home</a>
+        <a th:href="@{/client/destinations}" class="link">Destinations</a>					  
+        <a th:href="@{/client/hotels}" class="link">Hotels</a>
+        <a th:href="@{/client/packages}" class="link active">Packages</a>
+        <a th:if="${session.loggedUser != null}" th:href="@{/client/profile}" class="link">My Profile</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="search-section">
+    <div class="wrap">
+      <h1 class="page-title">Curated Holiday Packages</h1>
+      <p class="sub-title">Explore tailored tour packages with accommodations, transfers, and guided tours</p>
+      
+      <div class="search-box">
+        <input 
+          type="text" 
+          id="quickSearchInput" 
+          placeholder="Type package title or inclusion (e.g. Himalayan, Breakfast)..." 
+          onkeyup="quickFilterPackages()" 
+          class="search-input"
+        />
+      </div>
+
+      <div class="category-tabs">
+        <a th:href="@{/client/packages}" th:classappend="${selectedCategory == 'ALL' ? 'active' : ''}">All</a>
+        <a th:href="@{/client/packages(category='Family')}" th:classappend="${selectedCategory == 'Family' ? 'active' : ''}">Family</a>
+        <a th:href="@{/client/packages(category='Luxury')}" th:classappend="${selectedCategory == 'Luxury' ? 'active' : ''}">Luxury</a>
+        <a th:href="@{/client/packages(category='Budget')}" th:classappend="${selectedCategory == 'Budget' ? 'active' : ''}">Budget</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="package-section">
+    <div class="wrap">
+      <div class="grid" id="packageGrid">
+        
+        <div th:each="p : ${packages}" 
+             class="card" 
+             th:data-title="${p.title}" 
+             th:data-category="${p.category}"
+             th:data-days="${p.durationDays}"
+             th:data-nights="${p.durationNights}"
+             th:data-price="${p.price}" 
+             th:data-inclusions="${p.inclusions}"
+             th:data-desc="${p.description}"
+             th:data-destination="${p.destination != null ? p.destination.name : 'Not Specified'}"
+             th:data-hotel="${p.hotel != null ? p.hotel.name : 'Not Specified'}"
+             th:data-id="${p.id}">
+          
+          <div class="photo">
+            <img th:src="@{'/images/' + ${p.imageUrl}}" th:alt="${p.title}" />
+            <span class="badge" th:text="${p.category}">Category</span>
+          </div>
+
+          <div class="info">
+            <div class="duration-tag">
+              <span th:text="${p.durationDays} + ' Days / ' + ${p.durationNights} + ' Nights'">5 Days / 4 Nights</span>
+            </div>
+
+            <h3 th:text="${p.title}">Package Title</h3>
+            
+            <p class="inclusions-preview">
+              Inclusions: <span th:text="${p.inclusions != null ? p.inclusions : 'N/A'}">Breakfast, Tours</span>
+            </p>
+
+            <p class="price" th:text="'₹' + ${#numbers.formatDecimal(p.price, 1, 2)}">₹0.00</p>
+
+            <button type="button" class="btn-popup" onclick="openPackageModal(this)">View Package Details</button>
+          </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(packages)}" class="empty-state">
+          <h3>No travel packages available in this category right now.</h3>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div id="packageModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closePackageModal()">&times;</span>
+
+      <div class="modal-content">
+        <h2 id="modalTitle">Package Title</h2>
+        <span id="modalCategory" class="badge">Category</span>
+        
+        <div class="summary">
+          <div class="row">
+            <span>Duration:</span>
+            <strong id="modalDuration">0 Days / 0 Nights</strong>
+          </div>
+          <div class="row">
+            <span>Destination:</span>
+            <strong id="modalDestination">Not Specified</strong>
+          </div>
+          <div class="row">
+            <span>Hotel Stay:</span>
+            <strong id="modalHotel">Not Specified</strong>
+          </div>
+        </div>
+
+        <div class="detail-block">
+          <h4>Inclusions</h4>
+          <p id="modalInclusions" class="desc">Breakfast, Airport Transfer</p>
+        </div>
+
+        <div class="detail-block">
+          <h4>Package Overview</h4>
+          <p id="modalDesc" class="desc">Description goes here...</p>
+        </div>
+
+        <div class="summary">
+          <div class="row total">
+            <span>Total Package Price:</span>
+            <strong id="modalTotal">₹0</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn-book" onclick="handlePackageBooking()">Confirm Package Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal auth-modal-custom">
+    <div class="modal-box auth-modal-box-custom">
+      <span class="close auth-modal-close" onclick="closeAuthModal()">&times;</span>
+      
+      <div class="tab-header auth-tab-header">
+        <button id="tabLoginBtn" type="button" class="tab-btn active auth-tab-login" onclick="switchTab('login')">Sign In</button>
+        <button id="tabRegisterBtn" type="button" class="tab-btn auth-tab-register" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <div id="loginTab" class="tab-content">
+        <form th:action="@{/login}" method="post" class="auth-form-flex">
+          <div class="field auth-field-group">
+            <label class="auth-label">Username</label>
+            <input type="text" name="username" placeholder="Enter username" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Password</label>
+            <input type="password" name="password" placeholder="Enter password" class="auth-input" required />
+          </div>
+          <button type="submit" class="auth-btn-submit">Sign In to Continue</button>
+        </form>
+      </div>
+
+      <div id="registerTab" class="tab-content register-tab-hidden">
+        <form th:action="@{/register}" method="post" class="auth-form-flex">
+          <div class="field auth-field-group">
+            <label class="auth-label">Full Name</label>
+            <input type="text" name="fullName" placeholder="e.g. Rahul Sharma" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Username</label>
+            <input type="text" name="username" placeholder="Choose username" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Email Address</label>
+            <input type="email" name="email" placeholder="name@example.com" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Password</label>
+            <input type="password" name="password" placeholder="Min 6 characters" class="auth-input" required />
+          </div>
+          <button type="submit" class="auth-btn-submit">Create Account</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="name">WanderLust Travel</span>
+      </div>
+      <p class="copy">© 2026 WanderLust Inc. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script th:inline="javascript">
+    var isLoggedIn = /*[[${session.loggedUser != null}]]*/ false;
+    var currentPackageId = null;
+    var currentPackagePrice = 0;
+
+    function quickFilterPackages() {
+      var input = document.getElementById('quickSearchInput').value.toLowerCase().trim();
+      var cards = document.querySelectorAll('.card');
+
+      cards.forEach(function(card) {
+        var title = card.getAttribute('data-title').toLowerCase();
+        var inclusions = card.getAttribute('data-inclusions').toLowerCase();
+        
+        if (title.includes(input) || inclusions.includes(input)) {
+          card.style.display = "flex";
+        } else {
+          card.style.display = "none";
+        }
+      });
+    }
+
+    function openPackageModal(button) {
+      var card = button.closest('.card');
+      currentPackageId = card.getAttribute('data-id');
+      var title = card.getAttribute('data-title');
+      var category = card.getAttribute('data-category');
+      var days = card.getAttribute('data-days');
+      var nights = card.getAttribute('data-nights');
+      currentPackagePrice = parseFloat(card.getAttribute('data-price')) || 0;
+      var inclusions = card.getAttribute('data-inclusions');
+      var desc = card.getAttribute('data-desc');
+      var destination = card.getAttribute('data-destination');
+      var hotel = card.getAttribute('data-hotel');
+
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalCategory').innerText = category;
+      document.getElementById('modalDuration').innerText = days + " Days / " + nights + " Nights";
+      document.getElementById('modalDestination').innerText = destination;
+      document.getElementById('modalHotel').innerText = hotel;
+      document.getElementById('modalInclusions').innerText = inclusions ? inclusions : "No inclusions listed.";
+      document.getElementById('modalDesc').innerText = desc ? desc : "No description available.";
+      document.getElementById('modalTotal').innerText = "₹" + currentPackagePrice.toFixed(2);
+
+      document.getElementById('packageModal').style.display = "flex";
+    }
+
+    function handlePackageBooking() {
+      if (!isLoggedIn) {
+        closePackageModal();
+        openAuthModal('login');
+      } else {
+        window.location.href = "/client/bookings/create?packageId=" + currentPackageId + "&totalPrice=" + currentPackagePrice;
+      }
+    }
+
+    function closePackageModal() {
+      document.getElementById('packageModal').style.display = "none";
+    }
+
+    function openAuthModal(tab) {
+      switchTab(tab);
+      document.getElementById('authModal').style.display = 'flex';
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').style.display = 'none';
+    }
+
+    function switchTab(tab) {
+      var loginTab = document.getElementById('loginTab');
+      var regTab = document.getElementById('registerTab');
+      var loginBtn = document.getElementById('tabLoginBtn');
+      var regBtn = document.getElementById('tabRegisterBtn');
+
+      if (tab === 'login') {
+        loginTab.style.display = 'block';
+        regTab.style.display = 'none';
+        loginBtn.classList.add('active');
+        regBtn.classList.remove('active');
+      } else {
+        regTab.style.display = 'block';
+        loginTab.style.display = 'none';
+        regBtn.classList.add('active');
+        loginBtn.classList.remove('active');
+      }
+    }
+
+    window.onclick = function(event) {
+      var packageModal = document.getElementById('packageModal');
+      var authModal = document.getElementById('authModal');
+      if (event.target == packageModal) {
+        packageModal.style.display = "none";
+      }
+      if (event.target == authModal) {
+        authModal.style.display = "none";
+      }
+    }
+  </script>
+</body>
+</html>

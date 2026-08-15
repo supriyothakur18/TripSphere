@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Destinations - WanderLust</title>
+  <link rel="stylesheet" th:href="@{/css/ClientDestinations.css(v=${#dates.createNow().getTime()})}">
+</head>
+<body class="page">
+
+  <nav class="nav">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="title">WanderLust</span>
+      </div>
+
+      <div class="menu">
+        <a th:href="@{/client}" class="link">Home</a>
+        <a th:href="@{/client/destinations}" class="link active">Destinations</a>
+        <a th:href="@{/client/hotels}" class="link">Hotels</a>
+        <a th:href="@{/client/packages}" class="link">Packages</a>   
+        <a th:if="${session.loggedUser != null}" th:href="@{/client/profile}" class="link">My Profile</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="search-section">
+    <div class="wrap">
+      <h1 class="page-title">Explore All Destinations</h1>
+      <p class="sub-title">Quickly find your destination or choose from below</p>
+      
+      <div class="search-box">
+        <input 
+          type="text" 
+          id="quickSearchInput" 
+          placeholder="Type destination name to search (e.g., Asansol, Swiss Alps)..." 
+          onkeyup="quickFilterCards()" 
+          class="search-input"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="dest-section">
+    <div class="wrap">
+      <div class="grid" id="destGrid">
+        
+        <div th:each="dest : ${destinations}" 
+             class="card" 
+             th:data-name="${dest.name}" 
+             th:data-price="${dest.price}" 
+             th:data-category="${dest.category}" 
+             th:data-desc="${dest.description}"
+             th:data-id="${dest.id}">
+          <div class="photo">
+            <img th:src="@{'/images/' + ${dest.imageUrl}}" th:alt="${dest.name}" />
+            <span class="badge" th:text="${dest.category}">CATEGORY</span>
+          </div>
+          <div class="info">
+            <h3 th:text="${dest.name}">Destination Name</h3>
+            <p class="price" th:text="'₹' + ${#numbers.formatDecimal(dest.price, 1, 2)} + ' / day'">₹0.00 / day</p>
+            <button type="button" class="btn-popup" onclick="openModal(this)">View Trip</button>
+          </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(destinations)}" class="empty-state">
+          <h3>No destinations available right now.</h3>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div id="tripModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal()">&times;</span>
+
+      <div class="modal-content">
+        <h2 id="modalTitle">Destination Name</h2>
+        <span id="modalCategory" class="badge">CATEGORY</span>
+        <p id="modalDesc" class="desc">Description goes here...</p>
+
+        <div class="date-selection">
+          <div class="field">
+            <label>Start Date</label>
+            <input type="date" id="modalStartDate" onchange="calculateTripCost()" />
+          </div>
+          <div class="field">
+            <label>End Date</label>
+            <input type="date" id="modalEndDate" onchange="calculateTripCost()" />
+          </div>
+        </div>
+
+        <div class="summary">
+          <div class="row">
+            <span>Price Per Day:</span>
+            <strong id="modalDailyPrice">₹0</strong>
+          </div>
+          <div class="row">
+            <span>Total Duration:</span>
+            <strong id="modalDays">1 Day(s)</strong>
+          </div>
+          <div class="row total">
+            <span>Total Trip Cost:</span>
+            <strong id="modalTotal">₹0</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn-book" onclick="handleProceedToBooking()">Proceed to Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal auth-modal-custom">
+    <div class="modal-box auth-modal-box-custom">
+      <span class="close auth-modal-close" onclick="closeAuthModal()">&times;</span>
+      
+      <div class="tab-header auth-tab-header">
+        <button id="tabLoginBtn" type="button" class="tab-btn active auth-tab-login" onclick="switchTab('login')">Sign In</button>
+        <button id="tabRegisterBtn" type="button" class="tab-btn auth-tab-register" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <div id="loginTab" class="tab-content">
+        <form th:action="@{/login}" method="post" class="auth-form-flex">
+          <div class="field auth-field-group">
+            <label class="auth-label">Username</label>
+            <input type="text" name="username" placeholder="Enter username" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Password</label>
+            <input type="password" name="password" placeholder="Enter password" class="auth-input" required />
+          </div>
+          <button type="submit" class="auth-btn-submit">Sign In to Continue</button>
+        </form>
+      </div>
+
+      <div id="registerTab" class="tab-content register-tab-hidden">
+        <form th:action="@{/register}" method="post" class="auth-form-flex">
+          <div class="field auth-field-group">
+            <label class="auth-label">Full Name</label>
+            <input type="text" name="fullName" placeholder="e.g. Rahul Sharma" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Username</label>
+            <input type="text" name="username" placeholder="Choose username" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Email Address</label>
+            <input type="email" name="email" placeholder="name@example.com" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Password</label>
+            <input type="password" name="password" placeholder="Min 6 characters" class="auth-input" required />
+          </div>
+          <button type="submit" class="auth-btn-submit">Create Account</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="name">WanderLust Travel</span>
+      </div>
+      <p class="copy">© 2026 WanderLust Inc. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script th:inline="javascript">
+    var isLoggedIn = /*[[${session.loggedUser != null}]]*/ false;
+    var currentPricePerDay = 0;
+    var currentDestId = null;
+
+    window.addEventListener('DOMContentLoaded', function() {
+      var today = new Date().toISOString().split('T')[0];
+      var startDateInput = document.getElementById('modalStartDate');
+      var endDateInput = document.getElementById('modalEndDate');
+
+      if (startDateInput && endDateInput) {
+        startDateInput.setAttribute('min', today);
+        endDateInput.setAttribute('min', today);
+      }
+    });
+
+    function quickFilterCards() {
+      var input = document.getElementById('quickSearchInput').value.toLowerCase().trim();
+      var cards = document.querySelectorAll('.card');
+
+      cards.forEach(function(card) {
+        var name = card.getAttribute('data-name').toLowerCase();
+        if (name.includes(input)) {
+          card.style.display = "flex";
+        } else {
+          card.style.display = "none";
+        }
+      });
+    }
+
+    function openModal(button) {
+      var card = button.closest('.card');
+      currentDestId = card.getAttribute('data-id');
+      var name = card.getAttribute('data-name');
+      currentPricePerDay = parseFloat(card.getAttribute('data-price')) || 0;
+      var category = card.getAttribute('data-category');
+      var desc = card.getAttribute('data-desc');
+
+      document.getElementById('modalTitle').innerText = name;
+      document.getElementById('modalCategory').innerText = category;
+      document.getElementById('modalDesc').innerText = desc;
+      document.getElementById('modalDailyPrice').innerText = "₹" + currentPricePerDay.toFixed(2);
+
+      var today = new Date().toISOString().split('T')[0];
+      var startDateInput = document.getElementById('modalStartDate');
+      var endDateInput = document.getElementById('modalEndDate');
+      
+      startDateInput.value = "";
+      endDateInput.value = "";
+      startDateInput.setAttribute('min', today);
+      endDateInput.removeAttribute('min');
+
+      calculateTripCost();
+      document.getElementById('tripModal').style.display = "flex";
+    }
+
+    function calculateTripCost() {
+      var startInput = document.getElementById('modalStartDate').value;
+      var endInput = document.getElementById('modalEndDate').value;
+      var days = 1;
+
+      if (startInput) {
+        document.getElementById('modalEndDate').setAttribute('min', startInput);
+      }
+
+      if (startInput && endInput) {
+        var start = new Date(startInput);
+        var end = new Date(endInput);
+        var timeDiff = end.getTime() - start.getTime();
+        var calculatedDays = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+        if (calculatedDays > 0) {
+          days = calculatedDays;
+        } else if (timeDiff < 0) {
+          alert("End date cannot be earlier than Start date.");
+          document.getElementById('modalEndDate').value = startInput;
+        }
+      }
+
+      var totalCost = days * currentPricePerDay;
+      document.getElementById('modalDays').innerText = days + " Day(s)";
+      document.getElementById('modalTotal').innerText = "₹" + totalCost.toFixed(2);
+    }
+
+    function handleProceedToBooking() {
+      if (!isLoggedIn) {
+        closeModal();
+        openAuthModal('login');
+      } else {
+        var startInput = document.getElementById('modalStartDate').value;
+        var endInput = document.getElementById('modalEndDate').value;
+        var start = new Date(startInput);
+        var end = new Date(endInput);
+        var timeDiff = end.getTime() - start.getTime();
+        var days = Math.max(1, Math.ceil(timeDiff / (1000 * 3600 * 24)));
+        var totalCost = days * currentPricePerDay;
+
+        window.location.href = "/client/bookings/create?destinationId=" + currentDestId + "&days=" + days + "&totalPrice=" + totalCost;
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('tripModal').style.display = "none";
+    }
+
+    function openAuthModal(tab) {
+      switchTab(tab);
+      document.getElementById('authModal').style.display = 'flex';
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').style.display = 'none';
+    }
+
+    function switchTab(tab) {
+      var loginTab = document.getElementById('loginTab');
+      var regTab = document.getElementById('registerTab');
+      var loginBtn = document.getElementById('tabLoginBtn');
+      var regBtn = document.getElementById('tabRegisterBtn');
+
+      if (tab === 'login') {
+        loginTab.style.display = 'block';
+        regTab.style.display = 'none';
+        loginBtn.classList.add('active');
+        regBtn.classList.remove('active');
+      } else {
+        regTab.style.display = 'block';
+        loginTab.style.display = 'none';
+        regBtn.classList.add('active');
+        loginBtn.classList.remove('active');
+      }
+    }
+
+    window.onclick = function(event) {
+      var tripModal = document.getElementById('tripModal');
+      var authModal = document.getElementById('authModal');
+      if (event.target == tripModal) {
+        tripModal.style.display = "none";
+      }
+      if (event.target == authModal) {
+        authModal.style.display = "none";
+      }
+    }
+  </script>
+</body>
+</html>

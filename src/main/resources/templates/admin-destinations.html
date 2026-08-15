@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Manage Destinations</title>
+    <link rel="stylesheet" th:href="@{/css/admin-destinations.css}">
+</head>
+<body>
+
+    
+    <header class="top-nav admin-header">
+        <div class="brand-logo">
+            <span class="logo-icon">✈</span>
+            <span class="logo-text">Destination Management Panel</span>
+        </div>
+        <nav class="nav-menu">
+            <a th:href="@{/admin}" class="nav-link">Home</a>
+			<a th:href="@{/admin/hotels}" class="nav-link">Hotels</a>
+			<a th:href="@{/admin/link-hotel-destination}" class="nav-link">Link</a>
+			<a th:href="@{/admin/bookings}" class="nav-link">Bookings</a>
+			<a th:href="@{/admin/packages}" class="nav-link">Packages</a>
+			<a th:href="@{/admin/reviews}" class="nav-link">Reviews</a>
+
+        </nav>
+    </header>
+
+    <div class="admin-container">
+        
+        <section class="admin-card">
+            <h2 th:text="${destination.id == null ? 'Add New Destination' : 'Edit Destination'}">Add Destination</h2>
+            
+            <form th:action="@{/admin/destinations/save}" th:object="${destination}" method="post" class="admin-form">
+              
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="form-group">
+                    <label>Destination Name:</label>
+                    <input type="text" th:field="*{name}" placeholder="e.g. Swiss Alps" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Category:</label>
+                    <select th:field="*{category}" required>
+                        <option value="Mountain">Mountain</option>
+                        <option value="Heritage">Heritage</option>
+                        <option value="Beach">Beach</option>
+						<option value="Hill Station">Hill Station</option>
+						<option value="Island">Island</option>
+						<option value="Desert">Desert</option>
+						<option value="Coastal">Coastal</option>
+						<option value="Wildlife">Wildlife</option>				
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Price :</label>
+                    <input type="number" step="0.01" th:field="*{price}" placeholder="e.g. 499.99" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Image Filename (inside static/images/):</label>
+                    <input type="text" th:field="*{imageUrl}" placeholder="e.g. photo-1469854523086-cc02fe5d8800.avif" required />
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Description:</label>
+                    <textarea th:field="*{description}" rows="3" placeholder="Brief description of the destination..." required></textarea>
+                </div>
+
+                <div class="form-actions full-width">
+                    <button type="submit" class="btn btn-primary">Save Destination</button>
+                    <a th:if="${destination.id != null}" th:href="@{/admin/destinations}" class="btn btn-secondary">Cancel Edit</a>
+                </div>
+            </form>
+        </section>
+
+       
+        <section class="admin-card">
+            <h2>Current Destinations List</h2>
+            
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="dest : ${destinations}">
+                        <td th:text="${dest.id}">1</td>
+                        <td>
+                            <img th:src="@{'/images/' + ${dest.imageUrl}}" alt="Destination Image" class="table-img" />
+                        </td>
+                        <td th:text="${dest.name}">Swiss Alps</td>
+                        <td th:text="${dest.category}">MOUNTAINS</td>
+                        <td th:text=" ${#numbers.formatDecimal(dest.price, 1, 2)}">499.99</td>
+                        <td th:text="${dest.description}" class="desc-cell">Description text here...</td>
+                        <td class="action-cells">
+                            <a th:href="@{'/admin/destinations/edit/' + ${dest.id}}" class="btn-sm btn-edit" onclick="return confirm('Are you sure you want to delete this destination?');">Edit</a>
+                            <a th:href="@{'/admin/destinations/delete/' + ${dest.id}}" 
+                               class="btn-sm btn-delete" 
+                               onclick="return confirm('Are you sure you want to delete this destination?');">Delete</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(destinations)}">
+                        <td colspan="7" class="empty-msg">No destinations added yet. Use the form above to create one!</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </div>
+
+</body>
+</html>

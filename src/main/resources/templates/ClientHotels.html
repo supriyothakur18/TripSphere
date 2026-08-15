@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Hotels - WanderLust</title>
+  <link rel="stylesheet" th:href="@{/css/ClientHotels.css(v=${#dates.createNow().getTime()})}">
+</head>
+<body class="page">
+
+  <nav class="nav">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="title">WanderLust</span>
+      </div>
+
+      <div class="menu">
+        <a th:href="@{/client}" class="link">Home</a>
+        <a th:href="@{/client/destinations}" class="link">Destinations</a>
+        <a th:href="@{/client/hotels}" class="link active">Hotels</a>
+        <a th:href="@{/client/packages}" class="link">Packages</a>   
+        <a th:if="${session.loggedUser != null}" th:href="@{/client/profile}" class="link">My Profile</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="search-section">
+    <div class="wrap">
+      <h1 class="page-title">Find Premium Hotels</h1>
+      <p class="sub-title">Select custom AC preferences and bed choices with real-time pricing</p>
+      
+      <div class="search-box">
+        <input 
+          type="text" 
+          id="quickSearchInput" 
+          placeholder="Type hotel name or location (e.g., Grand Hyatt, Paris)..." 
+          onkeyup="quickFilterHotels()" 
+          class="search-input"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="hotel-section">
+    <div class="wrap">
+      <div class="grid" id="hotelGrid">
+        
+        <div th:each="h : ${hotels}" 
+             class="card" 
+             th:data-name="${h.name}" 
+             th:data-location="${h.location}"
+             th:data-ac-single="${h.acSinglePrice}" 
+             th:data-ac-double="${h.acDoublePrice}" 
+             th:data-nonac-single="${h.nonAcSinglePrice}" 
+             th:data-nonac-double="${h.nonAcDoublePrice}" 
+             th:data-desc="${h.description}"
+             th:data-id="${h.id}">
+          
+          <div class="photo">
+            <img th:src="@{'/images/' + ${h.imageUrl}}" th:alt="${h.name}" />
+          </div>
+
+          <div class="info">
+            <div class="tags">
+              <span class="sub-badge">Multiple Room Options</span>
+            </div>
+
+            <h3 th:text="${h.name}">Hotel Name</h3>
+            <p class="location"><span th:text="${h.location}">Location</span></p>
+
+            <p class="price" th:text="'Starts from ₹' + ${#numbers.formatDecimal(h.nonAcSinglePrice, 1, 2)} + ' / night'">₹0.00 / night</p>
+
+            <button type="button" class="btn-popup" onclick="openHotelModal(this)">Book Stay</button>
+          </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(hotels)}" class="empty-state">
+          <h3>No hotels available right now.</h3>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div id="hotelModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeHotelModal()">&times;</span>
+
+      <div class="modal-content">
+        <h2 id="modalTitle">Hotel Name</h2>
+        <p id="modalLocation" class="location">Location</p>
+
+        <p id="modalDesc" class="desc">Description goes here...</p>
+
+        <div class="variant-selection">
+          <div class="field">
+            <label>AC Preference</label>
+            <select id="modalAcSelect" onchange="calculateHotelCost()">
+              <option value="AC">AC</option>
+              <option value="Non-AC">Non-AC</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Bed Type</label>
+            <select id="modalBedSelect" onchange="calculateHotelCost()">
+              <option value="Single">Single Bed</option>
+              <option value="Double">Double Bed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="date-selection">
+          <div class="field">
+            <label>Check-In Date</label>
+            <input type="date" id="modalCheckIn" onchange="calculateHotelCost()" />
+          </div>
+          <div class="field">
+            <label>Check-Out Date</label>
+            <input type="date" id="modalCheckOut" onchange="calculateHotelCost()" />
+          </div>
+        </div>
+
+        <div class="summary">
+          <div class="row">
+            <span>Price Per Night:</span>
+            <strong id="modalNightlyPrice">₹0</strong>
+          </div>
+          <div class="row">
+            <span>Total Stay Duration:</span>
+            <strong id="modalNights">1 Night(s)</strong>
+          </div>
+          <div class="row total">
+            <span>Total Stay Cost:</span>
+            <strong id="modalTotal">₹0</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn-book" onclick="handleHotelBooking()">Confirm Hotel Reservation</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal auth-modal-custom">
+    <div class="modal-box auth-modal-box-custom">
+      <span class="close auth-modal-close" onclick="closeAuthModal()">&times;</span>
+      
+      <div class="tab-header auth-tab-header">
+        <button id="tabLoginBtn" type="button" class="tab-btn active auth-tab-login" onclick="switchTab('login')">Sign In</button>
+        <button id="tabRegisterBtn" type="button" class="tab-btn auth-tab-register" onclick="switchTab('register')">Register</button>
+      </div>
+	  
+      <div id="loginTab" class="tab-content">
+        <form th:action="@{/login}" method="post" class="auth-form-flex">
+          <div class="field auth-field-group">
+            <label class="auth-label">Username</label>
+            <input type="text" name="username" placeholder="Enter username" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Password</label>
+            <input type="password" name="password" placeholder="Enter password" class="auth-input" required />
+          </div>
+          <button type="submit" class="auth-btn-submit">Sign In to Continue</button>
+        </form>
+      </div>
+
+      <div id="registerTab" class="tab-content register-tab-hidden">
+        <form th:action="@{/register}" method="post" class="auth-form-flex">
+          <div class="field auth-field-group">
+            <label class="auth-label">Full Name</label>
+            <input type="text" name="fullName" placeholder="e.g. Rahul Sharma" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Username</label>
+            <input type="text" name="username" placeholder="Choose username" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Email Address</label>
+            <input type="email" name="email" placeholder="name@example.com" class="auth-input" required />
+          </div>
+          <div class="field auth-field-group">
+            <label class="auth-label">Password</label>
+            <input type="password" name="password" placeholder="Min 6 characters" class="auth-input" required />
+          </div>
+          <button type="submit" class="auth-btn-submit">Create Account</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="name">WanderLust Travel</span>
+      </div>
+      <p class="copy">© 2026 WanderLust Inc. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script th:inline="javascript">
+    var isLoggedIn = /*[[${session.loggedUser != null}]]*/ false;
+    var currentHotelData = {};
+
+    function quickFilterHotels() {
+      var input = document.getElementById('quickSearchInput').value.toLowerCase().trim();
+      var cards = document.querySelectorAll('.card');
+
+      cards.forEach(function(card) {
+        var name = card.getAttribute('data-name').toLowerCase();
+        var location = card.getAttribute('data-location').toLowerCase();
+        
+        if (name.includes(input) || location.includes(input)) {
+          card.style.display = "flex";
+        } else {
+          card.style.display = "none";
+        }
+      });
+    }
+
+    function openHotelModal(button) {
+      var card = button.closest('.card');
+      
+      currentHotelData = {
+        id: card.getAttribute('data-id'),
+        name: card.getAttribute('data-name'),
+        location: card.getAttribute('data-location'),
+        acSinglePrice: parseFloat(card.getAttribute('data-ac-single')) || 0,
+        acDoublePrice: parseFloat(card.getAttribute('data-ac-double')) || 0,
+        nonAcSinglePrice: parseFloat(card.getAttribute('data-nonac-single')) || 0,
+        nonAcDoublePrice: parseFloat(card.getAttribute('data-nonac-double')) || 0,
+        desc: card.getAttribute('data-desc')
+      };
+
+      document.getElementById('modalTitle').innerText = currentHotelData.name;
+      document.getElementById('modalLocation').innerText = currentHotelData.location;
+      document.getElementById('modalDesc').innerText = currentHotelData.desc ? currentHotelData.desc : "No additional description provided.";
+
+      var today = new Date().toISOString().split('T')[0];
+      var checkIn = document.getElementById('modalCheckIn');
+      var checkOut = document.getElementById('modalCheckOut');
+
+      checkIn.value = "";
+      checkOut.value = "";
+      checkIn.setAttribute('min', today);
+      checkOut.removeAttribute('min');
+
+      calculateHotelCost();
+      document.getElementById('hotelModal').style.display = "flex";
+    }
+
+    function calculateHotelCost() {
+      if (!currentHotelData.id) return;
+
+      var acVal = document.getElementById('modalAcSelect').value;
+      var bedVal = document.getElementById('modalBedSelect').value;
+
+      var nightlyPrice = 0;
+      if (acVal === 'AC' && bedVal === 'Single') nightlyPrice = currentHotelData.acSinglePrice;
+      else if (acVal === 'AC' && bedVal === 'Double') nightlyPrice = currentHotelData.acDoublePrice;
+      else if (acVal === 'Non-AC' && bedVal === 'Single') nightlyPrice = currentHotelData.nonAcSinglePrice;
+      else if (acVal === 'Non-AC' && bedVal === 'Double') nightlyPrice = currentHotelData.nonAcDoublePrice;
+
+      var checkInVal = document.getElementById('modalCheckIn').value;
+      var checkOutVal = document.getElementById('modalCheckOut').value;
+
+      if (checkInVal) {
+        document.getElementById('modalCheckOut').setAttribute('min', checkInVal);
+      }
+
+      var nights = 1;
+      if (checkInVal && checkOutVal) {
+        var start = new Date(checkInVal);
+        var end = new Date(checkOutVal);
+        var timeDiff = end.getTime() - start.getTime();
+        var calculatedNights = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+        if (calculatedNights > 0) {
+          nights = calculatedNights;
+        } else if (timeDiff < 0) {
+          alert("Check-Out date cannot be earlier than Check-In date.");
+          document.getElementById('modalCheckOut').value = checkInVal;
+        }
+      }
+
+      var totalCost = nights * nightlyPrice;
+      document.getElementById('modalNightlyPrice').innerText = "₹" + nightlyPrice.toFixed(2);
+      document.getElementById('modalNights').innerText = nights + " Night(s)";
+      document.getElementById('modalTotal').innerText = "₹" + totalCost.toFixed(2);
+    }
+
+    function handleHotelBooking() {
+      if (!isLoggedIn) {
+        closeHotelModal();
+        openAuthModal('login');
+      } else {
+        var acVal = document.getElementById('modalAcSelect').value;
+        var bedVal = document.getElementById('modalBedSelect').value;
+        var checkInVal = document.getElementById('modalCheckIn').value;
+        var checkOutVal = document.getElementById('modalCheckOut').value;
+
+        if (!checkInVal || !checkOutVal) {
+          alert("Please select both Check-In and Check-Out dates.");
+          return;
+        }
+
+        var start = new Date(checkInVal);
+        var end = new Date(checkOutVal);
+        var nights = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 3600 * 24)));
+
+        var nightlyPrice = 0;
+        if (acVal === 'AC' && bedVal === 'Single') nightlyPrice = currentHotelData.acSinglePrice;
+        else if (acVal === 'AC' && bedVal === 'Double') nightlyPrice = currentHotelData.acDoublePrice;
+        else if (acVal === 'Non-AC' && bedVal === 'Single') nightlyPrice = currentHotelData.nonAcSinglePrice;
+        else if (acVal === 'Non-AC' && bedVal === 'Double') nightlyPrice = currentHotelData.nonAcDoublePrice;
+
+        var totalCost = nights * nightlyPrice;
+
+        window.location.href = "/client/hotels/book?hotelId=" + currentHotelData.id +
+          "&acType=" + encodeURIComponent(acVal) +
+          "&bedType=" + encodeURIComponent(bedVal) +
+          "&checkIn=" + checkInVal +
+          "&checkOut=" + checkOutVal +
+          "&nights=" + nights +
+          "&totalPrice=" + totalCost;
+      }
+    }
+
+    function closeHotelModal() {
+      document.getElementById('hotelModal').style.display = "none";
+    }
+
+    function openAuthModal(tab) {
+      switchTab(tab);
+      document.getElementById('authModal').style.display = 'flex';
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').style.display = 'none';
+    }
+
+    function switchTab(tab) {
+      var loginTab = document.getElementById('loginTab');
+      var regTab = document.getElementById('registerTab');
+      var loginBtn = document.getElementById('tabLoginBtn');
+      var regBtn = document.getElementById('tabRegisterBtn');
+
+      if (tab === 'login') {
+        loginTab.style.display = 'block';
+        regTab.style.display = 'none';
+        loginBtn.classList.add('active');
+        regBtn.classList.remove('active');
+      } else {
+        regTab.style.display = 'block';
+        loginTab.style.display = 'none';
+        regBtn.classList.add('active');
+        loginBtn.classList.remove('active');
+      }
+    }
+
+    window.onclick = function(event) {
+      var hotelModal = document.getElementById('hotelModal');
+      var authModal = document.getElementById('authModal');
+      if (event.target == hotelModal) {
+        hotelModal.style.display = "none";
+      }
+      if (event.target == authModal) {
+        authModal.style.display = "none";
+      }
+    }
+  </script>
+</body>
+</html>

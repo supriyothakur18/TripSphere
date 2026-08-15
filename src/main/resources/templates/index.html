@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WanderLust Travel - Explore Incredible Journeys</title>
+  <link rel="stylesheet" th:href="@{/css/index.css(v=${#dates.createNow().getTime()})}">
+</head>
+<body class="page">
+
+  <!-- NAVBAR -->
+  <nav class="nav">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="title">WanderLust</span>
+      </div>
+
+      <div class="menu">
+        <a href="#home" class="link active">Home</a>
+        <a href="#destinations" class="link">Destinations</a>
+        <a href="#hotels" class="link">Hotels</a>
+        <a href="#packages" class="link">Packages</a>
+        <a th:if="${session.loggedUser != null}" th:href="@{/client/profile}" class="link">My Profile</a>
+      </div>
+
+      <div class="actions">
+        <!-- Sign In Button: Visible ONLY when on Home section and user is guest -->
+        <button id="navSignInBtn" th:if="${session.loggedUser == null}" type="button" class="btn" onclick="openAuthModal('login')">Sign In</button>
+        <a th:if="${session.loggedUser != null}" th:href="@{/logout}" class="btn">Sign Out</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION (HOME) -->
+  <header id="home" class="hero">
+    <div class="bg">
+      <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1600&q=80" alt="Travel Background" class="img" />
+    </div>
+    <div class="content">
+      <span class="tag">Explore Incredible Journeys</span>
+      <h1 class="heading">Discover Incredible Places <br /><span class="gradient">Make Unforgettable Memories</span></h1>
+      <p class="desc">Your premier partner for luxury stays, serene hill stations, and tropical escapes.</p>
+    </div>
+  </header>
+
+  <!-- DESTINATIONS SECTION -->
+  <section id="destinations" class="catalog-section">
+    <div class="wrap">
+      <h2 class="section-title">Popular Destinations</h2>
+      <div class="grid">
+        <div th:each="d : ${destinations}" class="card">
+          <div class="photo">
+            <img th:src="@{'/images/' + ${d.imageUrl}}" th:alt="${d.name}" />
+            <span class="badge" th:text="${d.category}">Category</span>
+          </div>
+          <div class="info">
+            <h3 th:text="${d.name}">Destination Name</h3>
+            <p class="price" th:text="'₹' + ${#numbers.formatDecimal(d.price, 1, 2)} + ' / day'">₹0.00 / day</p>
+            <button type="button" class="btn-card" 
+                    th:onclick="${session.loggedUser != null} ? 'proceedToBooking(\'destination\', ' + ${d.id} + ')' : 'openAuthModal(\'login\')'">
+              Book Trip
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOTELS SECTION -->
+  <section id="hotels" class="catalog-section bg-light">
+    <div class="wrap">
+      <h2 class="section-title">Luxury Hotels & Resorts</h2>
+      <div class="grid">
+        <div th:each="h : ${hotels}" class="card">
+          <div class="photo">
+            <img th:src="@{'/images/' + ${h.imageUrl}}" th:alt="${h.name}" />
+          </div>
+          <div class="info">
+            <h3 th:text="${h.name}">Hotel Name</h3>
+            <p class="location" th:text="${h.location}">Location</p>
+            <p class="price" th:text="'₹' + ${#numbers.formatDecimal(h.pricePerNight, 1, 2)} + ' / night'">₹0.00 / night</p>
+            <button type="button" class="btn-card" 
+                    th:onclick="${session.loggedUser != null} ? 'proceedToBooking(\'hotel\', ' + ${h.id} + ')' : 'openAuthModal(\'login\')'">
+              Book Stay
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PACKAGES SECTION -->
+  <section id="packages" class="catalog-section">
+    <div class="wrap">
+      <h2 class="section-title">Curated Holiday Packages</h2>
+      <div class="grid">
+        <div th:each="p, iter : ${packages}" th:if="${iter.index < 6}" class="card">
+          <div class="photo">
+            <img th:src="@{'/images/' + ${p.imageUrl}}" th:alt="${p.title}" />
+            <span class="badge" th:text="${p.category}">Category</span>
+          </div>
+          <div class="info">
+            <h3 th:text="${p.title}">Package Title</h3>
+            <p class="duration" th:text="${p.durationDays} + ' Days / ' + ${p.durationNights} + ' Nights'">5 Days / 4 Nights</p>
+            <p class="price" th:text="'₹' + ${#numbers.formatDecimal(p.price, 1, 2)}">₹0.00</p>
+            <button type="button" class="btn-card" 
+                    th:onclick="${session.loggedUser != null} ? 'proceedToBooking(\'package\', ' + ${p.id} + ')' : 'openAuthModal(\'login\')'">
+              Book Package
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTH POPUP MODAL (LOGIN & REGISTER TABBED) -->
+  <div id="authModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeAuthModal()">&times;</span>
+      
+      <div class="tab-header">
+        <button id="tabLoginBtn" type="button" class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button id="tabRegisterBtn" type="button" class="tab-btn" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN FORM TAB -->
+      <div id="loginTab" class="tab-content active">
+        <form th:action="@{/login}" method="post" class="auth-form">
+          <div class="field">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Enter username" required />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter password" required />
+          </div>
+          <button type="submit" class="btn-submit">Sign In to Continue</button>
+        </form>
+      </div>
+
+      <!-- REGISTER FORM TAB -->
+      <div id="registerTab" class="tab-content">
+        <form th:action="@{/register}" method="post" class="auth-form">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" name="fullName" placeholder="e.g. Rahul Sharma" required />
+          </div>
+          <div class="field">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Choose username" required />
+          </div>
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="name@example.com" required />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Min 6 characters" required />
+          </div>
+          <button type="submit" class="btn-submit">Create Account</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="name">WanderLust Travel</span>
+      </div>
+      <p class="copy">© 2026 WanderLust Inc. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Hide Sign In button on navbar when user scrolls past Home section
+    window.addEventListener('scroll', function() {
+      var signInBtn = document.getElementById('navSignInBtn');
+      if (!signInBtn) return;
+
+      var homeSection = document.getElementById('home');
+      var homeBottom = homeSection.getBoundingClientRect().bottom;
+
+      if (homeBottom <= 80) {
+        signInBtn.style.display = 'none';
+      } else {
+        signInBtn.style.display = 'inline-block';
+      }
+    });
+
+    function openAuthModal(tab) {
+      switchTab(tab);
+      document.getElementById('authModal').style.display = 'flex';
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').style.display = 'none';
+    }
+
+    function switchTab(tab) {
+      var loginTab = document.getElementById('loginTab');
+      var regTab = document.getElementById('registerTab');
+      var loginBtn = document.getElementById('tabLoginBtn');
+      var regBtn = document.getElementById('tabRegisterBtn');
+
+      if (tab === 'login') {
+        loginTab.style.display = 'block';
+        regTab.style.display = 'none';
+        loginBtn.classList.add('active');
+        regBtn.classList.remove('active');
+      } else {
+        regTab.style.display = 'block';
+        loginTab.style.display = 'none';
+        regBtn.classList.add('active');
+        loginBtn.classList.remove('active');
+      }
+    }
+
+    function proceedToBooking(type, id) {
+      window.location.href = '/client/bookings/create?' + type + 'Id=' + id + '&totalPrice=5000';
+    }
+
+    window.onclick = function(event) {
+      var modal = document.getElementById('authModal');
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>

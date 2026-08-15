@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WanderLust - Client Portal</title>
+  <link rel="stylesheet" th:href="@{/css/ClientHome.css(v=${#dates.createNow().getTime()})}">
+</head>
+<body class="page">
+
+  <nav class="nav">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="title">WanderLust</span>
+      </div>
+
+      <div class="menu">
+        <a th:href="@{/client}" class="link active">Home</a>
+        <a th:href="@{/client/destinations}" class="link">Destinations</a>
+        <a th:href="@{/client/hotels}" class="link">Hotels</a>
+        <a th:href="@{/client/packages}" class="link">Packages</a>
+        <a th:if="${session.loggedUser != null}" th:href="@{/client/profile}" class="link">My Profile</a>
+      </div>
+
+      <div class="actions">
+        <button th:if="${session.loggedUser == null}" type="button" class="btn" onclick="openAuthModal('login')">Sign In</button>
+        <a th:if="${session.loggedUser != null}" th:href="@{/logout}" class="btn">Sign Out</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="bg">
+      <img
+        src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80"
+        alt="Travel Hero Background"
+        class="img"
+      />
+    </div>
+
+    <div class="content">
+      <span class="tag">Explore Incredible Journeys</span>
+      <h1 class="heading">
+        Discover Incredible Places <br />
+        <span class="gradient">Make Unforgettable Memories</span>
+      </h1>
+      <p class="desc">
+        Your premier travel partner for luxury heritage stays, serene hill stations, and tropical beach escapes.
+      </p>
+    </div>
+  </header>
+
+  <section class="packages-preview">
+    <div class="wrap">
+      <h2 class="section-heading">Popular Holiday Packages</h2>
+      
+      <div class="grid">
+        <div th:each="p : ${packages}" class="card">
+          <div class="photo">
+            <img th:src="@{'/images/' + ${p.imageUrl}}" th:alt="${p.title}" />
+            <span class="badge" th:text="${p.category}">Category</span>
+          </div>
+
+          <div class="info">
+            <h3 th:text="${p.title}">Package Title</h3>
+            <p class="duration" th:text="${p.durationDays} + ' Days / ' + ${p.durationNights} + ' Nights'">5 Days / 4 Nights</p>
+            <p class="price" th:text="'₹' + ${#numbers.formatDecimal(p.price, 1, 2)}">₹0.00</p>
+            
+            <a th:href="@{/client/packages}" class="btn-card">View Package Details</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="grid">
+      
+      <div class="info">
+        <span class="sub-tag">Who We Are</span>
+        <h2 class="heading">About WanderLust Travel</h2>
+        <p class="desc">
+          Welcome to WanderLust, your trusted platform for memorable travel experiences across India. 
+          We specialize in crafting seamless holiday journeys, connecting you to luxury resorts, pristine beaches, 
+          and thrilling mountain adventures with fully customized packages and transparent pricing.
+        </p>
+
+        <div class="card">
+          <h3 class="title">Get In Touch With Us</h3>
+          <div class="item">
+            <span class="icon">📞</span>
+            <div class="box">
+              <span class="label">Call Us</span>
+              <span class="value">+91 70299 63236</span>
+            </div>
+          </div>
+          <div class="item">
+            <span class="icon">✉</span>
+            <div class="box">
+              <span class="label">Email Us</span>
+              <span class="value">support@wanderlust.com</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="photo">
+        <img
+          src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1600&q=80"
+          alt="About Us Travel"
+          class="img"
+        />
+      </div>
+
+    </div>
+  </section>
+
+  <div id="authModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeAuthModal()">&times;</span>
+      
+      <div class="tab-header">
+        <button id="tabLoginBtn" type="button" class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button id="tabRegisterBtn" type="button" class="tab-btn" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <div id="loginTab" class="tab-content">
+        <form th:action="@{/login}" method="post" class="auth-form">
+          <div class="field-group">
+            <label class="field-label">Username</label>
+            <input type="text" name="username" placeholder="Enter username" class="field-input" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Password</label>
+            <input type="password" name="password" placeholder="Enter password" class="field-input" required />
+          </div>
+          <button type="submit" class="btn-submit">Sign In to Continue</button>
+        </form>
+      </div>
+
+      <div id="registerTab" class="tab-content tab-hidden">
+        <form th:action="@{/register}" method="post" class="auth-form">
+          <div class="field-group">
+            <label class="field-label">Full Name</label>
+            <input type="text" name="fullName" placeholder="e.g. Rahul Sharma" class="field-input" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Username</label>
+            <input type="text" name="username" placeholder="Choose username" class="field-input" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Email Address</label>
+            <input type="email" name="email" placeholder="name@example.com" class="field-input" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Password</label>
+            <input type="password" name="password" placeholder="Min 6 characters" class="field-input" required />
+          </div>
+          <button type="submit" class="btn-submit">Create Account</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="name">WanderLust Travel</span>
+      </div>
+      <p class="copy">© 2026 WanderLust Inc. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    function openAuthModal(tab) {
+      switchTab(tab);
+      document.getElementById('authModal').style.display = 'flex';
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').style.display = 'none';
+    }
+
+    function switchTab(tab) {
+      var loginTab = document.getElementById('loginTab');
+      var regTab = document.getElementById('registerTab');
+      var loginBtn = document.getElementById('tabLoginBtn');
+      var regBtn = document.getElementById('tabRegisterBtn');
+
+      if (tab === 'login') {
+        loginTab.style.display = 'block';
+        regTab.style.display = 'none';
+        loginBtn.classList.add('active');
+        regBtn.classList.remove('active');
+      } else {
+        regTab.style.display = 'block';
+        loginTab.style.display = 'none';
+        regBtn.classList.add('active');
+        loginBtn.classList.remove('active');
+      }
+    }
+
+    window.onclick = function(event) {
+      var modal = document.getElementById('authModal');
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>

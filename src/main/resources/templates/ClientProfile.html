@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - WanderLust</title>
+  <link rel="stylesheet" th:href="@{/css/ClientProfile.css?v=2}">
+</head>
+<body class="page">
+
+  <nav class="nav">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="title">WanderLust</span>
+      </div>
+
+      <div class="menu">
+        <a th:href="@{/client}" class="link">Home</a>
+        <a th:href="@{/client/destinations}" class="link">Destinations</a>
+        <a th:href="@{/client/hotels}" class="link">Hotels</a>
+        <a th:href="@{/client/packages}" class="link">Packages</a>
+        <a th:href="@{/client/profile}" class="link active">My Profile</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="profile-header">
+    <div class="wrap">
+      <div class="user-card">
+        <div class="user-info">
+          <h2>Welcome, <span th:text="${user.fullName != null ? user.fullName : user.username}">User</span></h2>
+          <p>
+            <strong>User ID (Username):</strong> <span th:text="${user.username}">user123</span> | 
+            <strong>Email:</strong> <span th:text="${user.email}">user@example.com</span>
+          </p>
+        </div>
+
+        <div class="badges-row">
+          <div class="badge-card">
+            <span class="badge-num" th:text="${totalBookings}">0</span>
+            <span class="badge-lbl">Total Bookings</span>
+          </div>
+          <div class="badge-card">
+            <span class="badge-num" th:text="${activeBookings}">0</span>
+            <span class="badge-lbl">Active Trips</span>
+          </div>
+          <div class="badge-card">
+            <span class="badge-num" th:text="${totalReviews}">0</span>
+            <span class="badge-lbl">Reviews Given</span>
+          </div>
+        </div>
+      </div>
+
+      <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+      <div th:if="${errorMsg}" class="alert alert-danger" th:text="${errorMsg}"></div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="wrap">
+      <h3 class="section-title">My Bookings</h3>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Type</th>
+              <th>Item / Title</th>
+              <th>Check-In / Out</th>
+              <th>Total Amount</th>
+              <th>Status</th>
+              <th>Actions & Review</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="b : ${bookings}">
+              <td th:text="'BK-' + ${b.id}">BK-1</td>
+              <td><span class="type-pill" th:text="${b.itemType}">Hotel</span></td>
+              <td th:text="${b.itemName}">Grand Hyatt Paris</td>
+              <td th:text="${b.checkInDate} + ' to ' + ${b.checkOutDate}">2026-08-10 to 2026-08-15</td>
+              <td class="price-col" th:text="'₹' + ${#numbers.formatDecimal(b.totalAmount, 1, 2)}">₹5000.00</td>
+              <td>
+                <span class="status-badge status-confirmed" th:text="${b.bookingStatus}">
+                  CONFIRMED
+                </span>
+              </td>
+              <td class="action-cell">
+                <button type="button" class="btn-action btn-view" onclick="openReceiptModal(this)"
+                        th:data-ref="'BK-' + ${b.id}"
+                        th:data-type="${b.itemType}"
+                        th:data-title="${b.itemName}"
+                        th:data-dates="${b.checkInDate} + ' to ' + ${b.checkOutDate}"
+                        th:data-price="'₹' + ${#numbers.formatDecimal(b.totalAmount, 1, 2)}"
+                        th:data-status="${b.bookingStatus}">
+                  Receipt
+                </button>
+
+                <a th:href="@{/client/profile/booking/cancel/{id}(id=${b.id})}" 
+                   class="btn-action btn-cancel" 
+                   onclick="return confirm('Are you sure you want to cancel this booking?')">
+                  Cancel
+                </a>
+
+                <button type="button" 
+                        class="btn-action btn-review" 
+                        onclick="openReviewModal(this)" 
+                        th:data-id="${b.id}" 
+                        th:data-title="${b.itemName}">
+                  Rate & Review
+                </button>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(bookings)}">
+              <td colspan="7" class="empty-text">No active bookings found. Start exploring destinations!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="wrap grid-2">
+
+      <div class="card-box">
+        <h3>Update Profile Details</h3>
+        <form th:action="@{/client/profile/update-info}" method="post" class="form-grid">
+          
+          <div class="field">
+            <label class="field-label">New User ID (Username)</label>
+            <input type="text" name="username" placeholder="Enter new username..." class="field-input" />
+          </div>
+
+          <div class="field">
+            <label class="field-label">New Email Address</label>
+            <input type="email" name="email" placeholder="Enter new email address..." class="field-input" />
+          </div>
+
+          <div class="field">
+            <label class="field-label">New Phone Number</label>
+            <input type="text" name="phone" placeholder="Enter new phone number..." class="field-input" />
+          </div>
+
+          <button type="submit" class="btn-primary">Save Profile Info</button>
+        </form>
+      </div>
+
+      <div class="card-box">
+        <h3>Change Password</h3>
+        <form th:action="@{/client/profile/change-password}" method="post" class="form-grid">
+          <div class="field full">
+            <label class="field-label">Current Password</label>
+            <input type="password" name="currentPassword" class="field-input" required />
+          </div>
+          <div class="field full">
+            <label class="field-label">New Password</label>
+            <input type="password" name="newPassword" class="field-input" required />
+          </div>
+          <div class="field full">
+            <label class="field-label">Confirm New Password</label>
+            <input type="password" name="confirmPassword" class="field-input" required />
+          </div>
+          <button type="submit" class="btn-primary">Update Password</button>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <div id="receiptModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('receiptModal')">&times;</span>
+      <h2>Booking Confirmation Receipt</h2>
+      <hr class="divider"/>
+      <div class="receipt-body">
+        <p><strong>Booking Reference:</strong> <span id="rRef"></span></p>
+        <p><strong>Type:</strong> <span id="rType"></span></p>
+        <p><strong>Title:</strong> <span id="rTitle"></span></p>
+        <p><strong>Dates:</strong> <span id="rDates"></span></p>
+        <p><strong>Total Amount Paid:</strong> <span id="rPrice" class="highlight"></span></p>
+        <p><strong>Status:</strong> <span id="rStatus"></span></p>
+      </div>
+      <button class="btn-primary" onclick="window.print()">Print Receipt</button>
+    </div>
+  </div>
+
+  <div id="reviewModal" class="modal">
+    <div class="modal-box">
+      <span class="close" onclick="closeModal('reviewModal')">&times;</span>
+      <h2>Rate & Review Trip</h2>
+      <p class="sub-text">Share your experience for: <strong id="revItemTitle"></strong></p>
+      <form th:action="@{/client/profile/review/add}" method="post" class="modal-form">
+        <input type="hidden" name="bookingId" id="revBookingId" />
+        <div class="field full">
+          <label class="field-label">Rating (1 to 5 Stars)</label>
+          <select name="rating" class="field-input" required>
+            <option value="5">5 Star - Outstanding</option>
+            <option value="4">4 Star - Very Good</option>
+            <option value="3">3 Star - Average</option>
+            <option value="2">2 Star - Below Expectations</option>
+            <option value="1">1 Star - Poor</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label class="field-label">Your Review Comment</label>
+          <textarea name="comment" rows="4" placeholder="Write your feedback here..." class="field-input" required></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Submit Review</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="brand">
+        <span class="icon">✈</span>
+        <span class="name">WanderLust Travel</span>
+      </div>
+      <p class="copy">© 2026 WanderLust Inc. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    function openReceiptModal(btn) {
+      document.getElementById('rRef').innerText = btn.getAttribute('data-ref');
+      document.getElementById('rType').innerText = btn.getAttribute('data-type');
+      document.getElementById('rTitle').innerText = btn.getAttribute('data-title');
+      document.getElementById('rDates').innerText = btn.getAttribute('data-dates');
+      document.getElementById('rPrice').innerText = btn.getAttribute('data-price');
+      document.getElementById('rStatus').innerText = btn.getAttribute('data-status');
+      document.getElementById('receiptModal').style.display = "flex";
+    }
+
+    function openReviewModal(btn) {
+      document.getElementById('revBookingId').value = btn.getAttribute('data-id');
+      document.getElementById('revItemTitle').innerText = btn.getAttribute('data-title');
+      document.getElementById('reviewModal').style.display = "flex";
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = "none";
+    }
+
+    window.onclick = function(event) {
+      if (event.target.classList.contains('modal')) {
+        event.target.style.display = "none";
+      }
+    }
+  </script>
+</body>
+</html>

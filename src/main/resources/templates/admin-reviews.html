@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Customer Reviews</title>
+    <link rel="stylesheet" th:href="@{/css/admin-reviews.css}" />
+</head>
+<body>
+
+<header class="top-nav">
+    <div class="brand-logo">
+        <span class="logo-icon">⭐</span>
+        <span class="logo-text">Customer Reviews</span>
+    </div>
+    <nav class="nav-menu">
+        <a th:href="@{/admin}" class="nav-link">Home</a>
+        <a th:href="@{/admin/destinations}" class="nav-link">Destinations</a>
+        <a th:href="@{/admin/hotels}" class="nav-link">Hotels</a>
+        <a th:href="@{/admin/link-hotel-destination}" class="nav-link">Link Hotels</a>
+        <a th:href="@{/admin/bookings}" class="nav-link">Bookings</a>
+        <a th:href="@{/admin/packages}" class="nav-link">Packages</a>
+    </nav>
+</header>
+
+<div class="container">
+    <h3>Customer Reviews</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Reviewed Item</th>
+                <th>Rating</th>
+                <th>Comment</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="r : ${reviews}">
+                <td th:text="${r.id}">1</td>
+                <td>
+                    <strong th:text="${r.customerName}">Rahul Sharma</strong><br/>
+                    <small th:text="${r.customerEmail}" style="color: #64748b;">rahul@example.com</small>
+                </td>
+                <td>
+                    <span class="badge-type" th:text="${r.targetType}">HOTEL</span><br/>
+                    <strong th:text="${r.targetName}">Grand Hyatt</strong>
+                </td>
+                <td>
+                    <span class="star-rating" th:text="${'★'.repeat(r.rating)}">★★★★★</span>
+                </td>
+                <td th:text="${r.reviewText}" style="max-width: 350px;">Amazing experience, great room view!</td>
+                <td th:text="${r.submissionDate}">2026-08-04</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reviews)}">
+                <td colspan="6" style="text-align: center; color: #64748b; padding: 20px;">No customer reviews submitted yet.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+    background-color: #f8fafc;
+    color: #334155;
+}
+
+/* Header Navbar */
+header, .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #0f766e;
+    color: #ffffff;
+    padding: 16px 40px;
+    box-shadow: 0 4px 14px rgba(15, 118, 110, 0.2);
+}
+
+header .brand-logo {
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+header nav, .nav-menu {
+    display: flex;
+    gap: 10px;
+}
+
+header a.nav-link, .nav-menu a.nav-link {
+    color: #ccfbf1;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    transition: all 0.2s ease-in-out;
+}
+
+header a.nav-link:hover {
+    color: #ffffff;
+    background-color: #115e59;
+}
+
+/* Container Wrapper */
+.container {
+    max-width: 1240px;
+    margin: 36px auto;
+    padding: 32px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.container h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 24px;
+    border-bottom: 2px solid #ccfbf1;
+    padding-bottom: 10px;
+}
+
+/* Table Styling */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+}
+
+th, td {
+    padding: 14px 18px;
+    text-align: left;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+th {
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+td {
+    border-bottom: 1px solid #f1f5f9;
+}
+
+tr:hover td {
+    background-color: #f0fdf4;
+}
+
+/* Badge for Entity Type */
+.badge-type {
+    font-size: 11px;
+    font-weight: 700;
+    background-color: #e0f2fe;
+    color: #0369a1;
+    padding: 3px 8px;
+    border-radius: 12px;
+    display: inline-block;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+/* Star Rating Style */
+.star-rating {
+    color: #f59e0b;
+    font-size: 16px;
+    letter-spacing: 2px;
+}
