@@ -1,23 +1,7 @@
-/target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-
-### STS / Eclipse ###
-.apt_generated
+target/
 .classpath
-.factorypath
 .project
-.settings
-.springBeans
-.sts4-cache
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### OS Metadata ###
-.DS_Store
-Thumbs.db
+.settings/
+.metadata/
+*.log
+.env
